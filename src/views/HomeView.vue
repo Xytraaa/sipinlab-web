@@ -2,19 +2,40 @@
 import { computed, ref } from 'vue'
 import KartuAlat from '@/components/latihan/KartuAlat.vue'
 
-// 1. Data biasa (tidak reaktif)
 const judul = 'Latihan Vue: Daftar Alat Laboratorium'
 
-// 2. Data reaktif
 const kataKunci = ref('')
 const daftarAlat = ref([
-  { kode: 'OPT-001', nama: 'Mikroskop Binokuler', tersedia: 8, total: 10 },
-  { kode: 'UKR-001', nama: 'Timbangan Analitik', tersedia: 1, total: 3 },
-  { kode: 'ELK-001', nama: 'Multimeter Digital', tersedia: 17, total: 20 },
-  { kode: 'PMN-002', nama: 'Oven Laboratorium', tersedia: 0, total: 2 },
+  {
+    kode: 'OPT-001',
+    nama: 'Mikroskop Binokuler',
+    tersedia: 8,
+    total: 10,
+    kondisi: 'baik',
+  },
+  {
+    kode: 'UKR-001',
+    nama: 'Timbangan Analitik',
+    tersedia: 1,
+    total: 3,
+    kondisi: 'baik',
+  },
+  {
+    kode: 'ELK-001',
+    nama: 'Multimeter Digital',
+    tersedia: 17,
+    total: 20,
+    kondisi: 'rusak_ringan',
+  },
+  {
+    kode: 'PMN-002',
+    nama: 'Oven Laboratorium',
+    tersedia: 0,
+    total: 2,
+    kondisi: 'rusak_berat',
+  },
 ])
 
-// 3. Computed: nilai turunan yang dihitung ulang otomatis
 const alatTampil = computed(() =>
   daftarAlat.value.filter((alat) =>
     alat.nama.toLowerCase().includes(kataKunci.value.toLowerCase()),
@@ -22,13 +43,23 @@ const alatTampil = computed(() =>
 )
 
 const totalTersedia = computed(() =>
-  daftarAlat.value.reduce((jumlah, a) => jumlah + a.tersedia, 0),
+  daftarAlat.value.reduce((jumlah, alat) => jumlah + alat.tersedia, 0),
 )
 
-// 4. Fungsi peminjaman
 function pinjam(kode) {
   const alat = daftarAlat.value.find((a) => a.kode === kode)
-  if (alat && alat.tersedia > 0) alat.tersedia--
+
+  if (alat && alat.tersedia > 0) {
+    alat.tersedia--
+  }
+}
+
+function kembali(kode) {
+  const alat = daftarAlat.value.find((a) => a.kode === kode)
+
+  if (alat && alat.tersedia < alat.total) {
+    alat.tersedia++
+  }
 }
 </script>
 
@@ -40,9 +71,15 @@ function pinjam(kode) {
       Total unit tersedia: <strong>{{ totalTersedia }}</strong>
     </p>
 
-    <input v-model="kataKunci" class="cari" placeholder="Cari alat..." />
+    <input
+      v-model="kataKunci"
+      class="cari"
+      placeholder="Cari alat..."
+    />
 
-    <p class="ketikan">Anda mengetik: "{{ kataKunci }}"</p>
+    <p class="ketikan">
+      Anda mengetik: "{{ kataKunci }}"
+    </p>
 
     <div class="grid">
       <KartuAlat
@@ -50,10 +87,13 @@ function pinjam(kode) {
         :key="alat.kode"
         v-bind="alat"
         @pinjam="pinjam"
+        @kembali="kembali"
       />
     </div>
 
-    <p v-if="alatTampil.length === 0">Alat tidak ditemukan.</p>
+    <p v-if="alatTampil.length === 0">
+      Alat tidak ditemukan.
+    </p>
   </main>
 </template>
 
