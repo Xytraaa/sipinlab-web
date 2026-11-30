@@ -25,18 +25,9 @@ const emit = defineEmits(['pinjam', 'kembali'])
 
     <p v-if="tersedia === 0" class="label-habis">Stok habis</p>
 
-    <button
-      :disabled="tersedia === 0"
-      @click="emit('pinjam', kode)"
-    >
-      Pinjam 1 unit
-    </button>
+    <button :disabled="tersedia === 0" @click="emit('pinjam', kode)">Pinjam 1 unit</button>
 
-    <button
-      class="tombol-kembali"
-      :disabled="tersedia >= total"
-      @click="emit('kembali', kode)"
-    >
+    <button class="tombol-kembali" :disabled="tersedia >= total" @click="emit('kembali', kode)">
       Kembalikan 1 unit
     </button>
   </article>

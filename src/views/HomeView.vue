@@ -71,15 +71,9 @@ function kembali(kode) {
       Total unit tersedia: <strong>{{ totalTersedia }}</strong>
     </p>
 
-    <input
-      v-model="kataKunci"
-      class="cari"
-      placeholder="Cari alat..."
-    />
+    <input v-model="kataKunci" class="cari" placeholder="Cari alat..." />
 
-    <p class="ketikan">
-      Anda mengetik: "{{ kataKunci }}"
-    </p>
+    <p class="ketikan">Anda mengetik: "{{ kataKunci }}"</p>
 
     <div class="grid">
       <KartuAlat
@@ -91,9 +85,7 @@ function kembali(kode) {
       />
     </div>
 
-    <p v-if="alatTampil.length === 0">
-      Alat tidak ditemukan.
-    </p>
+    <p v-if="alatTampil.length === 0">Alat tidak ditemukan.</p>
   </main>
 </template>
 
