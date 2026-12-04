@@ -12,8 +12,14 @@ defineProps({
 
 <template>
   <div class="stat card">
-    <div class="stat-icon" :class="`tone-${tone}`">
-      <AppIcon :name="icon" :size="22" />
+    <div
+      class="stat-icon"
+      :class="`tone-${tone}`"
+    >
+      <AppIcon
+        :name="icon"
+        :size="22"
+      />
     </div>
 
     <div>
@@ -23,7 +29,10 @@ defineProps({
       <p class="stat-value">
         {{ value }}
       </p>
-      <p v-if="note" class="stat-note">
+      <p
+        v-if="note"
+        class="stat-note"
+      >
         {{ note }}
       </p>
     </div>

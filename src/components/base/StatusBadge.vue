@@ -20,7 +20,10 @@ const badge = computed(() => peta[props.value] ?? { teks: props.value, tone: 'in
 </script>
 
 <template>
-  <span class="badge" :class="`badge-${badge.tone}`">
+  <span
+    class="badge"
+    :class="`badge-${badge.tone}`"
+  >
     {{ badge.teks }}
   </span>
 </template>

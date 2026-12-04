@@ -24,7 +24,8 @@
   --color-info-soft: #dbeafe;
 
   /* Tipografi */
-  --font-family: 'Plus Jakarta Sans Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-family: 'Plus Jakarta Sans Variable', system-ui, -apple-system,
+    'Segoe UI', sans-serif;
   --font-size-xs: 12px;
   --font-size-sm: 14px;
   --font-size-md: 16px;

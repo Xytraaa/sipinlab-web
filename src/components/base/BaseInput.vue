@@ -16,9 +16,16 @@ const id = `input-${Math.random().toString(36).slice(2, 9)}`
 
 <template>
   <div class="field">
-    <label v-if="label" :for="id" class="field-label">
+    <label
+      v-if="label"
+      :for="id"
+      class="field-label"
+    >
       {{ label }}
-      <span v-if="required" class="wajib">*</span>
+      <span
+        v-if="required"
+        class="wajib"
+      >*</span>
     </label>
 
     <textarea
@@ -40,13 +47,19 @@ const id = `input-${Math.random().toString(36).slice(2, 9)}`
       :type="type"
       :placeholder="placeholder"
       :required="required"
-    />
+    >
 
-    <small v-if="error" class="field-error">
+    <small
+      v-if="error"
+      class="field-error"
+    >
       {{ Array.isArray(error) ? error[0] : error }}
     </small>
 
-    <small v-else-if="hint" class="field-hint">
+    <small
+      v-else-if="hint"
+      class="field-hint"
+    >
       {{ hint }}
     </small>
   </div>

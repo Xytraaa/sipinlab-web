@@ -1,9 +1,11 @@
 <script setup>
 import { reactive } from 'vue'
+import { useRouter } from 'vue-router'
 import BaseInput from '@/components/base/BaseInput.vue'
 import BaseButton from '@/components/base/BaseButton.vue'
 import logo from '@/assets/logo.svg'
 
+const router = useRouter()
 const form = reactive({
   email: '',
   password: '',
@@ -12,14 +14,19 @@ const form = reactive({
 // Sementara hanya menampilkan isian.
 // Proses masuk ke API dibuat di Modul 6.
 function masuk() {
-  alert(`Surel: ${form.email}\nProses masuk ke API dibuat di Modul 6.`)
+  router.push({ name: 'dashboard' })
 }
 </script>
 
 <template>
   <div class="login-page">
     <section class="brand-panel">
-      <img :src="logo" alt="" width="64" height="64" />
+      <img
+        :src="logo"
+        alt=""
+        width="64"
+        height="64"
+      >
 
       <h1>SIPINLAB</h1>
 
@@ -33,10 +40,15 @@ function masuk() {
     </section>
 
     <section class="form-panel">
-      <form class="login-card" @submit.prevent="masuk">
+      <form
+        class="login-card"
+        @submit.prevent="masuk"
+      >
         <h2>Masuk</h2>
 
-        <p class="text-muted">Gunakan akun petugas laboratorium Anda.</p>
+        <p class="text-muted">
+          Gunakan akun petugas laboratorium Anda.
+        </p>
 
         <BaseInput
           v-model="form.email"
@@ -54,7 +66,12 @@ function masuk() {
           required
         />
 
-        <BaseButton type="submit" block> Masuk </BaseButton>
+        <BaseButton
+          type="submit"
+          block
+        >
+          Masuk
+        </BaseButton>
 
         <p class="demo">
           Akun latihan:
@@ -119,7 +136,7 @@ function masuk() {
   font-size: var(--font-size-xl);
 }
 
-.login-card > p {
+.login-card>p {
   margin: -8px 0 0;
 }
 

@@ -16,7 +16,11 @@ defineProps({
     :class="[`btn-${variant}`, `btn-${size}`, { 'btn-block': block }]"
     :disabled="disabled || loading"
   >
-    <span v-if="loading" class="spinner" aria-hidden="true" />
+    <span
+      v-if="loading"
+      class="spinner"
+      aria-hidden="true"
+    />
     <slot />
   </button>
 </template>
