@@ -33,19 +33,19 @@ const routes = [
         component: () => import('@/views/alat/AlatListView.vue'),
         meta: { title: 'Data Alat' },
       },
+
       {
-        path: 'alat/tambah',
+        path: '/alat/tambah',
         name: 'alat-tambah',
         component: () => import('@/views/alat/AlatFormView.vue'),
-        meta: { title: 'Tambah Alat' },
       },
       {
-        path: 'alat/:id/ubah',
+        path: '/alat/:id/ubah',
         name: 'alat-ubah',
         component: () => import('@/views/alat/AlatFormView.vue'),
         props: true,
-        meta: { title: 'Ubah Alat' },
       },
+
       {
         path: 'kategori',
         name: 'kategori',
