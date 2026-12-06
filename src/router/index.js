@@ -1,3 +1,4 @@
+import { useAuthStore } from '@/stores/auth'
 import { createRouter, createWebHistory } from 'vue-router'
 import AppLayout from '@/layouts/AppLayout.vue'
 import LoginView from '@/views/LoginView.vue'
@@ -7,12 +8,18 @@ const routes = [
     path: '/login',
     name: 'login',
     component: LoginView,
-    meta: { title: 'Masuk' },
+    meta: {
+      title: 'Masuk',
+      guest: true,
+    },
   },
   {
     // Semua halaman di dalam children memakai AppLayout
     path: '/',
     component: AppLayout,
+    meta: {
+      requiresAuth: true,
+    },
     children: [
       {
         path: '',
@@ -57,6 +64,12 @@ const routes = [
         component: () => import('@/views/peminjaman/PeminjamanFormView.vue'),
         meta: { title: 'Catat Peminjaman' },
       },
+      {
+        path: 'profil',
+        name: 'profil',
+        component: () => import('@/views/ProfilView.vue'),
+        meta: { title: 'Profil' },
+      },
     ],
   },
   {
@@ -71,6 +84,27 @@ const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes,
   scrollBehavior: () => ({ top: 0 }),
+})
+
+router.beforeEach((to) => {
+  const auth = useAuthStore()
+
+  // Halaman internal hanya bisa dibuka setelah login.
+  if (to.matched.some((r) => r.meta.requiresAuth) && !auth.isLoggedIn) {
+    return {
+      name: 'login',
+      query: {
+        redirect: to.fullPath,
+      },
+    }
+  }
+
+  // Pengguna yang sudah login tidak perlu membuka halaman Login.
+  if (to.meta.guest && auth.isLoggedIn) {
+    return {
+      name: 'dashboard',
+    }
+  }
 })
 
 // Ubah judul tab peramban sesuai halaman

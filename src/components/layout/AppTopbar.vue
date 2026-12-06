@@ -1,5 +1,6 @@
 <script setup>
 import { useRouter } from 'vue-router'
+import { useAuthStore } from '@/stores/auth'
 import AppIcon from '@/components/base/AppIcon.vue'
 import StatusBadge from '@/components/base/StatusBadge.vue'
 
@@ -11,16 +12,12 @@ defineProps({
 })
 
 const emit = defineEmits(['toggle-menu'])
+
+const auth = useAuthStore()
 const router = useRouter()
 
-// Sementara memakai data tetap.
-// Pada Modul 6 diganti dengan data dari store Pinia.
-const user = {
-    name: 'Admin Laboratorium',
-    role: 'admin',
-}
-
-function keluar() {
+async function keluar() {
+    await auth.logout()
     router.push({ name: 'login' })
 }
 </script>
@@ -41,15 +38,18 @@ function keluar() {
 
     <div class="user">
       <div class="user-info">
-        <strong>{{ user.name }}</strong>
-        <StatusBadge :value="user.role" />
+        <strong>{{ auth.user?.name }}</strong>
+        <StatusBadge
+          v-if="auth.user"
+          :value="auth.user.role"
+        />
       </div>
 
       <div
         class="avatar"
         aria-hidden="true"
       >
-        {{ user.name.charAt(0) }}
+        {{ auth.user?.name?.charAt(0) }}
       </div>
 
       <button
@@ -66,89 +66,145 @@ function keluar() {
 
 <style scoped>
 .topbar {
-    height: var(--topbar-height);
+    min-height: 76px;
+    padding: 12px 28px;
     display: flex;
     align-items: center;
-    gap: var(--space-3);
-    padding: 0 var(--space-5);
-    background: var(--color-surface);
-    border-bottom: 1px solid var(--color-border);
-    position: sticky;
-    top: 0;
-    z-index: 20;
+    justify-content: space-between;
+    gap: 20px;
+    background: var(--color-surface, #ffffff);
+    border-bottom: 1px solid var(--color-border, #e5e7eb);
 }
 
-.menu-btn {
+.topbar-left,
+.topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.page-heading {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.page-title {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--color-text, #1f2937);
+}
+
+.breadcrumb {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--color-text-muted, #6b7280);
+}
+
+.breadcrumb-separator {
+    color: var(--color-text-muted, #9ca3af);
+}
+
+.menu-button {
     display: none;
-    border: 0;
-    background: none;
+    width: 38px;
+    height: 38px;
+    border: 1px solid var(--color-border, #e5e7eb);
+    border-radius: 8px;
+    background: transparent;
+    color: var(--color-text, #1f2937);
+    font-size: 20px;
     cursor: pointer;
-    color: var(--color-text);
-}
-
-.title {
-    font-size: var(--font-size-md);
-    font-weight: 600;
-    color: var(--color-text-muted);
-}
-
-.user {
-    margin-left: auto;
-    display: flex;
-    align-items: center;
-    gap: var(--space-3);
 }
 
 .user-info {
     display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-    line-height: 1.3;
+    align-items: center;
+    gap: 10px;
 }
 
-.avatar {
-    width: 36px;
-    height: 36px;
+.user-avatar {
+    width: 38px;
+    height: 38px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     border-radius: 50%;
-    background: var(--color-primary-soft);
-    color: var(--color-primary);
-    display: grid;
-    place-items: center;
+    background: var(--color-primary, #16a34a);
+    color: #ffffff;
     font-weight: 700;
 }
 
-.logout {
+.user-details {
     display: flex;
-    align-items: center;
-    gap: 6px;
-    border: 1px solid var(--color-border);
-    background: var(--color-surface);
-    border-radius: var(--radius-md);
-    padding: 6px 10px;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.user-name {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--color-text, #1f2937);
+}
+
+.user-role {
+    font-size: 11px;
+    color: var(--color-text-muted, #6b7280);
+}
+
+.logout-button {
+    padding: 9px 14px;
+    border: 1px solid var(--color-border, #e5e7eb);
+    border-radius: 8px;
+    background: transparent;
+    color: var(--color-text, #374151);
+    font-size: 12px;
+    font-weight: 600;
     cursor: pointer;
-    color: var(--color-text-muted);
 }
 
-.logout:hover {
-    color: var(--color-danger);
-    border-color: var(--color-danger);
+.logout-button:hover {
+    background: var(--color-background, #f3f4f6);
 }
 
-@media (max-width: 960px) {
-    .menu-btn {
+@media (max-width: 768px) {
+    .topbar {
+        padding: 12px 16px;
+    }
+
+    .menu-button {
         display: block;
     }
-}
 
-@media (max-width: 600px) {
-
-    .user-info,
-    .logout span {
+    .user-details {
         display: none;
     }
+}
 
+@media (max-width: 480px) {
     .topbar {
-        padding: 0 var(--space-4);
+        gap: 10px;
+    }
+
+    .topbar-left,
+    .topbar-right {
+        gap: 10px;
+    }
+
+    .page-title {
+        font-size: 16px;
+    }
+
+    .breadcrumb {
+        font-size: 10px;
+    }
+
+    .logout-button {
+        padding: 8px 10px;
     }
 }
 </style>
