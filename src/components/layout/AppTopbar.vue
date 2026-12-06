@@ -23,45 +23,31 @@ async function keluar() {
 </script>
 
 <template>
-  <header class="topbar">
-    <button
-      class="menu-btn"
-      aria-label="Buka menu"
-      @click="emit('toggle-menu')"
-    >
-      <AppIcon name="menu" />
-    </button>
+    <header class="topbar">
+        <button class="menu-btn" aria-label="Buka menu" @click="emit('toggle-menu')">
+            <AppIcon name="menu" />
+        </button>
 
-    <h2 class="title">
-      {{ title }}
-    </h2>
+        <h2 class="title">
+            {{ title }}
+        </h2>
 
-    <div class="user">
-      <div class="user-info">
-        <strong>{{ auth.user?.name }}</strong>
-        <StatusBadge
-          v-if="auth.user"
-          :value="auth.user.role"
-        />
-      </div>
+        <div class="user">
+            <div class="user-info">
+                <strong>{{ auth.user?.name }}</strong>
+                <StatusBadge v-if="auth.user" :value="auth.user.role" />
+            </div>
 
-      <div
-        class="avatar"
-        aria-hidden="true"
-      >
-        {{ auth.user?.name?.charAt(0) }}
-      </div>
+            <div class="avatar" aria-hidden="true">
+                {{ auth.initials }}
+            </div>>
 
-      <button
-        class="logout"
-        title="Keluar"
-        @click="keluar"
-      >
-        <AppIcon name="logout" />
-        <span>Keluar</span>
-      </button>
-    </div>
-  </header>
+            <button class="logout" title="Keluar" @click="keluar">
+                <AppIcon name="logout" />
+                <span>Keluar</span>
+            </button>
+        </div>
+    </header>
 </template>
 
 <style scoped>
@@ -127,15 +113,17 @@ async function keluar() {
     gap: 10px;
 }
 
-.user-avatar {
-    width: 38px;
-    height: 38px;
+.avatar {
+    width: 40px;
+    height: 40px;
+    min-width: 40px;
+    border-radius: 50%;
     display: flex;
     align-items: center;
     justify-content: center;
-    border-radius: 50%;
-    background: var(--color-primary, #16a34a);
-    color: #ffffff;
+    background: var(--color-primary);
+    color: white;
+    font-size: var(--font-size-sm);
     font-weight: 700;
 }
 

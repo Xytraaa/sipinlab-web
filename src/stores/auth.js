@@ -14,6 +14,11 @@ export const useAuthStore = defineStore('auth', () => {
 
   const isAdmin = computed(() => user.value?.role === 'admin')
 
+  // Mengambil dua huruf pertama dari nama pengguna.
+  const initials = computed(() => {
+    return user.value?.name?.trim().slice(0, 2).toUpperCase() || ''
+  })
+
   // Action untuk login.
   async function login(email, password) {
     const hasil = await authService.login(email, password)
@@ -44,6 +49,7 @@ export const useAuthStore = defineStore('auth', () => {
     user,
     isLoggedIn,
     isAdmin,
+    initials,
     login,
     logout,
   }
