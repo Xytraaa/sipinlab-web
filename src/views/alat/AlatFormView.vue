@@ -1,6 +1,7 @@
 <script setup>
 import { computed, onMounted, reactive, ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { onBeforeRouteLeave, useRouter } from 'vue-router'
+
 import { useToastStore } from '@/stores/toast'
 import { createAlat, getAlatById, updateAlat } from '@/services/alatService'
 import { getKategori } from '@/services/kategoriService'
@@ -40,6 +41,29 @@ const galat = ref('')
 const opsiKategori = ref([])
 const menyimpan = ref(false)
 const infoStok = ref('')
+
+// Menyimpan kondisi awal formulir.
+const snapshotAwal = ref('')
+const dataSiap = ref(false)
+const berhasilSimpan = ref(false)
+
+// Mengubah isi formulir menjadi string untuk dibandingkan.
+function ambilSnapshot() {
+  return JSON.stringify(form)
+}
+
+// Memeriksa apakah formulir mengalami perubahan.
+const adaPerubahan = computed(() => {
+  if (!dataSiap.value) return false
+
+  return ambilSnapshot() !== snapshotAwal.value
+})
+
+// Mencatat kondisi awal setelah data selesai dimuat.
+function catatKondisiAwal() {
+  snapshotAwal.value = ambilSnapshot()
+  dataSiap.value = true
+}
 
 function validasiKlien() {
   const e = {}
@@ -84,8 +108,12 @@ async function simpan() {
       ? await updateAlat(props.id, payload)
       : await createAlat(payload)
 
+    // Mencegah konfirmasi ketika berpindah setelah berhasil menyimpan.
+    berhasilSimpan.value = true
+
     toast.success(hasil.message)
-    router.push({ name: 'alat' })
+
+    await router.push({ name: 'alat' })
   } catch (error) {
     errors.value = galatValidasi(error)
 
@@ -96,6 +124,17 @@ async function simpan() {
     menyimpan.value = false
   }
 }
+
+// Mencegah pengguna meninggalkan formulir yang belum disimpan.
+onBeforeRouteLeave(() => {
+  if (berhasilSimpan.value || !adaPerubahan.value) {
+    return true
+  }
+
+  return window.confirm(
+    'Ada perubahan pada formulir yang belum disimpan. Yakin ingin meninggalkan halaman ini?',
+  )
+})
 
 onMounted(async () => {
   try {
@@ -124,6 +163,9 @@ onMounted(async () => {
 
       infoStok.value = `${alat.jumlah_tersedia} unit tersedia, ${dipinjam} unit sedang dipinjam.`
     }
+
+    // Snapshot baru dibuat setelah data awal selesai dimuat.
+    catatKondisiAwal()
   } catch (error) {
     galat.value = pesanGalat(error)
   }
@@ -165,7 +207,7 @@ onMounted(async () => {
       </div>
 
       <div class="form-actions">
-        <BaseButton variant="secondary" @click="router.back()">
+        <BaseButton type="button" variant="secondary" @click="router.back()">
           Batal
         </BaseButton>
 

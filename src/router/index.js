@@ -2,6 +2,7 @@ import { useAuthStore } from '@/stores/auth'
 import { createRouter, createWebHistory } from 'vue-router'
 import AppLayout from '@/layouts/AppLayout.vue'
 import LoginView from '@/views/LoginView.vue'
+import AlatDetailView from '@/views/alat/AlatDetailView.vue'
 
 const routes = [
   {
@@ -32,6 +33,12 @@ const routes = [
         name: 'alat',
         component: () => import('@/views/alat/AlatListView.vue'),
         meta: { title: 'Data Alat' },
+      },
+
+      {
+        path: 'alat/:id',
+        name: 'alat.detail',
+        component: AlatDetailView,
       },
 
       {

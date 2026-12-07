@@ -16,9 +16,13 @@ import { galatValidasi, pesanGalat } from '@/utils/errors'
 import BaseButton from '@/components/base/BaseButton.vue'
 import BaseInput from '@/components/base/BaseInput.vue'
 import AlertMessage from '@/components/base/AlertMessage.vue'
+import ConfirmDialog from '@/components/base/ConfirmDialog.vue'
 
 const auth = useAuthStore()
 const toast = useToastStore()
+const dialogHapusTerbuka = ref(false)
+const kategoriDipilih = ref(null)
+const menghapus = ref(false)
 
 const daftar = ref([])
 const loading = ref(true)
@@ -100,25 +104,35 @@ async function simpan() {
   }
 }
 
-async function hapus(kategori) {
-  const yakin = window.confirm(
-    `Apakah kamu yakin ingin menghapus kategori "${kategori.nama}"?`,
-  )
+function hapus(kategori) {
+  kategoriDipilih.value = kategori
+  dialogHapusTerbuka.value = true
+}
 
-  if (!yakin) return
+async function konfirmasiHapus() {
+  if (!kategoriDipilih.value || menghapus.value) return
+
+  menghapus.value = true
 
   try {
-    const hasil = await deleteKategori(kategori.id)
+    const hasil = await deleteKategori(kategoriDipilih.value.id)
 
-    toast.success(hasil.message)
+    toast.success(hasil.message || 'Kategori berhasil dihapus.')
 
-    if (form.id === kategori.id) {
+    if (form.id === kategoriDipilih.value.id) {
       batal()
     }
+
+    dialogHapusTerbuka.value = false
+    kategoriDipilih.value = null
 
     await muat()
   } catch (error) {
     toast.error(pesanGalat(error))
+    dialogHapusTerbuka.value = false
+    kategoriDipilih.value = null
+  } finally {
+    menghapus.value = false
   }
 }
 
@@ -226,6 +240,9 @@ onMounted(() => {
       </section>
     </div>
   </div>
+  <ConfirmDialog v-model="dialogHapusTerbuka" title="Hapus Kategori?"
+    :message="`Apakah kamu yakin ingin menghapus kategori ${kategoriDipilih?.nama ?? ''}?`" confirm-text="Ya, Hapus"
+    :loading="menghapus" @confirm="konfirmasiHapus" />
 </template>
 
 <style scoped>

@@ -21,12 +21,16 @@ import StatusBadge from '@/components/base/StatusBadge.vue'
 import PaginationBar from '@/components/base/PaginationBar.vue'
 import EmptyState from '@/components/base/EmptyState.vue'
 import AlertMessage from '@/components/base/AlertMessage.vue'
+import ConfirmDialog from '@/components/base/ConfirmDialog.vue'
 
 const route = useRoute()
 const router = useRouter()
 
 const auth = useAuthStore()
 const toast = useToastStore()
+const dialogHapusTerbuka = ref(false)
+const alatDipilih = ref(null)
+const menghapus = ref(false)
 
 const daftarAlat = ref([])
 const opsiKategori = ref([])
@@ -100,21 +104,31 @@ function gantiHalaman(halaman) {
   filter.page = halaman
 }
 
-async function hapus(alat) {
-  const yakin = window.confirm(
-    `Apakah kamu yakin ingin menghapus alat "${alat.nama}"?`,
-  )
+function hapus(alat) {
+  alatDipilih.value = alat
+  dialogHapusTerbuka.value = true
+}
 
-  if (!yakin) return
+async function konfirmasiHapus() {
+  if (!alatDipilih.value || menghapus.value) return
+
+  menghapus.value = true
 
   try {
-    const hasil = await deleteAlat(alat.id)
+    const hasil = await deleteAlat(alatDipilih.value.id)
 
-    toast.success(hasil.message)
+    toast.success(hasil.message || 'Alat berhasil dihapus.')
+
+    dialogHapusTerbuka.value = false
+    alatDipilih.value = null
 
     await muatAlat()
   } catch (error) {
     toast.error(pesanGalat(error))
+    dialogHapusTerbuka.value = false
+    alatDipilih.value = null
+  } finally {
+    menghapus.value = false
   }
 }
 
@@ -262,6 +276,10 @@ watch(
                 <StatusBadge :value="alat.kondisi" />
               </td>
 
+              <button type="button" class="btn-ubah" @click="router.push(`/alat/${alat.id}`)">
+                Detail
+              </button>
+
               <td>
                 <div class="action-buttons">
                   <button type="button" class="btn-ubah" @click="ubah(alat)">
@@ -281,6 +299,9 @@ watch(
       <PaginationBar v-if="!loading && daftarAlat.length && meta.last_page > 1" :meta="meta" @change="gantiHalaman" />
     </div>
   </div>
+  <ConfirmDialog v-model="dialogHapusTerbuka" title="Hapus Alat?"
+    :message="`Apakah kamu yakin ingin menghapus alat ${alatDipilih?.nama ?? ''}?`" confirm-text="Ya, Hapus"
+    :loading="menghapus" @confirm="konfirmasiHapus" />
 </template>
 
 <style scoped>
