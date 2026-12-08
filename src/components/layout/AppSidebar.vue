@@ -27,41 +27,27 @@ const menu = [
 </script>
 
 <template>
-  <aside
-    class="sidebar"
-    :class="{ open }"
-  >
-    <div class="brand">
-      <img
-        :src="logo"
-        alt=""
-        width="36"
-        height="36"
-      >
-      <div>
-        <strong>SIPINLAB</strong>
-        <small>Peminjaman Alat Lab</small>
-      </div>
-    </div>
+    <aside class="sidebar" :class="{ open }">
+        <div class="brand">
+            <img :src="logo" alt="" width="36" height="36">
+            <div>
+                <strong>SIPINLAB</strong>
+                <small>Peminjaman Alat Lab</small>
+            </div>
+        </div>
 
-    <nav>
-      <RouterLink
-        v-for="item in menu"
-        :key="item.to"
-        :to="item.to"
-        class="nav-link"
-        :class="{ aktif: aktif(item.to) }"
-        @click="emit('close')"
-      >
-        <AppIcon :name="item.icon" />
-        <span>{{ item.label }}</span>
-      </RouterLink>
-    </nav>
+        <nav>
+            <RouterLink v-for="item in menu" :key="item.to" :to="item.to" class="nav-link"
+                :class="{ aktif: aktif(item.to) }" @click="emit('close')">
+                <AppIcon :name="item.icon" />
+                <span>{{ item.label }}</span>
+            </RouterLink>
+        </nav>
 
-    <p class="versi">
-      Versi 1.0.0
-    </p>
-  </aside>
+        <p class="versi">
+            Versi 1.0.1
+        </p>
+    </aside>
 </template>
 
 <style scoped>

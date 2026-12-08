@@ -43,6 +43,136 @@ const filter = reactive({
 const loading = ref(false)
 const galat = ref('')
 const prosesId = ref(null)
+const sedangUnduh = ref(false)
+
+// Menghitung jumlah hari keterlambatan.
+function hitungHariTerlambat(p) {
+  // Peminjaman yang sudah dikembalikan tidak dihitung terlambat.
+  if (p.status !== 'dipinjam' || !p.tanggal_kembali_rencana) {
+    return 0
+  }
+
+  const [tahun, bulan, hari] = p.tanggal_kembali_rencana
+    .split('-')
+    .map(Number)
+
+  const tanggalRencana = new Date(tahun, bulan - 1, hari)
+  const sekarang = new Date()
+
+  // Hilangkan komponen jam agar perhitungan hanya berdasarkan tanggal.
+  tanggalRencana.setHours(0, 0, 0, 0)
+  sekarang.setHours(0, 0, 0, 0)
+
+  const selisih = sekarang.getTime() - tanggalRencana.getTime()
+  const jumlahHari = Math.floor(selisih / (1000 * 60 * 60 * 24))
+
+  return Math.max(0, jumlahHari)
+}
+
+
+function escapeCSV(nilai) {
+  let teks = String(nilai ?? '')
+
+  // Mencegah nilai CSV dianggap sebagai rumus spreadsheet.
+  if (/^[\s]*[=+\-@]/.test(teks)) {
+    teks = `'${teks}`
+  }
+
+  return `"${teks.replace(/"/g, '""')}"`
+}
+
+async function unduhCSV() {
+  sedangUnduh.value = true
+
+  try {
+    const semuaData = []
+    let halaman = 1
+    let halamanTerakhir = 1
+
+    // Ambil semua data sesuai tab dan pencarian aktif.
+    do {
+      const hasil = await getPeminjaman({
+        status: filter.status,
+        search: filter.search.trim(),
+        page: halaman,
+        per_page: 100,
+      })
+
+      semuaData.push(...hasil.data)
+      halamanTerakhir = hasil.meta?.last_page || 1
+      halaman++
+    } while (halaman <= halamanTerakhir)
+
+    if (semuaData.length === 0) {
+      toast.error('Tidak ada data peminjaman untuk diunduh.')
+      return
+    }
+
+    const judulKolom = [
+      'Kode Peminjaman',
+      'Nama Peminjam',
+      'NIM',
+      'Nama Alat',
+      'Jumlah',
+      'Tanggal Pinjam',
+      'Rencana Kembali',
+      'Tanggal Dikembalikan',
+      'Terlambat (hari)',
+      'Status',
+    ]
+
+    const barisData = semuaData.map((p) => [
+      p.kode,
+      p.nama_peminjam,
+      p.nim,
+      p.alat?.nama,
+      p.jumlah,
+      p.tanggal_pinjam,
+      p.tanggal_kembali_rencana,
+      p.tanggal_kembali || '',
+      hitungHariTerlambat(p),
+      p.status,
+    ])
+
+    const isiCSV = [
+      judulKolom,
+      ...barisData,
+    ]
+      .map((baris) => baris.map(escapeCSV).join(','))
+      .join('\r\n')
+
+    // BOM membantu Excel membaca karakter UTF-8 dengan benar.
+    const blob = new Blob(
+      ['\uFEFF' + isiCSV],
+      { type: 'text/csv;charset=utf-8;' },
+    )
+
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement('a')
+
+    const sekarang = new Date()
+    const tanggal =
+      `${sekarang.getFullYear()}-` +
+      `${String(sekarang.getMonth() + 1).padStart(2, '0')}-` +
+      `${String(sekarang.getDate()).padStart(2, '0')}`
+
+    link.href = url
+    link.download = `peminjaman-${filter.status || 'semua'}-${tanggal}.csv`
+
+    document.body.appendChild(link)
+    link.click()
+    document.body.removeChild(link)
+
+    URL.revokeObjectURL(url)
+
+    toast.success(`${semuaData.length} data peminjaman berhasil diunduh.`)
+  } catch (error) {
+    toast.error(pesanGalat(error))
+  } finally {
+    sedangUnduh.value = false
+  }
+}
+
 
 async function muat() {
   loading.value = true
@@ -108,17 +238,25 @@ onMounted(muat)
 
 <template>
   <div>
+
     <div class="page-header">
       <div>
         <h1>Peminjaman</h1>
         <p>Catat dan pantau peminjaman alat.</p>
       </div>
 
-      <BaseButton @click="router.push('/peminjaman/tambah')">
-        <AppIcon name="plus" :size="18" />
-        Catat Peminjaman
-      </BaseButton>
+      <div class="header-actions">
+        <BaseButton variant="secondary" :loading="sedangUnduh" @click="unduhCSV">
+          Unduh CSV
+        </BaseButton>
+
+        <BaseButton @click="router.push('/peminjaman/tambah')">
+          <AppIcon name="plus" :size="18" />
+          Catat Peminjaman
+        </BaseButton>
+      </div>
     </div>
+
 
     <section class="card">
       <div class="tabs" role="tablist">
@@ -144,6 +282,7 @@ onMounted(muat)
               <th>Alat</th>
               <th>Tgl pinjam</th>
               <th>Rencana kembali</th>
+              <th>Terlambat (hari)</th>
               <th>Status</th>
               <th class="text-right">Aksi</th>
             </tr>
@@ -178,17 +317,37 @@ onMounted(muat)
               </td>
 
               <td>
+                <span :class="{
+                  'terlambat-text': hitungHariTerlambat(p) > 0,
+                }">
+                  {{ hitungHariTerlambat(p) }} hari
+                </span>
+              </td>
+
+              <td>
                 <StatusBadge :value="p.terlambat ? 'terlambat' : p.status" />
               </td>
 
               <td>
+
                 <div class="actions">
+                  <BaseButton variant="secondary" size="sm" @click="
+                    router.push({
+                      name: 'peminjaman.bukti',
+                      params: { kode: p.kode },
+                    })
+                    ">
+                    <AppIcon name="printer" :size="16" />
+                    Cetak Bukti
+                  </BaseButton>
+
                   <BaseButton v-if="p.status === 'dipinjam'" variant="secondary" size="sm" :loading="prosesId === p.id"
                     @click="kembalikan(p)">
                     <AppIcon name="undo" :size="16" />
                     Kembalikan
                   </BaseButton>
                 </div>
+
               </td>
             </tr>
           </tbody>
@@ -242,5 +401,17 @@ code {
   background: var(--color-bg);
   padding: 2px 6px;
   border-radius: var(--radius-sm);
+}
+
+.terlambat-text {
+  color: var(--color-danger);
+  font-weight: 700;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
 }
 </style>
