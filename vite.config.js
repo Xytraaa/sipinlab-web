@@ -5,7 +5,6 @@ import vue from '@vitejs/plugin-vue'
 import vueDevTools from 'vite-plugin-vue-devtools'
 import { VitePWA } from 'vite-plugin-pwa'
 
-// https://vite.dev/config/
 export default defineConfig({
   plugins: [
     vue(),
@@ -14,7 +13,7 @@ export default defineConfig({
     VitePWA({
       registerType: 'prompt',
 
-      includeAssets: ['favicon.svg', 'apple-touch-icon-180x180.png'],
+      includeAssets: ['favicon.svg', 'apple-touch-icon.png'],
 
       manifest: {
         name: 'SIPINLAB – Peminjaman Alat Laboratorium',
@@ -44,6 +43,22 @@ export default defineConfig({
             purpose: 'maskable',
           },
         ],
+
+        shortcuts: [
+          {
+            name: 'Catat Peminjaman',
+            short_name: 'Catat Pinjam',
+            description: 'Membuka halaman pencatatan peminjaman alat',
+            url: '/peminjaman/tambah',
+            icons: [
+              {
+                src: 'pwa-192x192.png',
+                sizes: '192x192',
+                type: 'image/png',
+              },
+            ],
+          },
+        ],
       },
 
       workbox: {
@@ -53,8 +68,30 @@ export default defineConfig({
 
         runtimeCaching: [
           {
+            // Cache khusus GET /api/kategori
             urlPattern: ({ url, request }) =>
-              url.pathname.startsWith('/api/') && request.method === 'GET',
+              request.method === 'GET' && /\/api\/kategori\/?$/.test(url.pathname),
+
+            handler: 'StaleWhileRevalidate',
+
+            options: {
+              cacheName: 'sipinlab-kategori',
+              expiration: {
+                maxEntries: 50,
+                maxAgeSeconds: 60 * 60 * 24,
+              },
+              cacheableResponse: {
+                statuses: [0, 200],
+              },
+            },
+          },
+
+          {
+            // Cache endpoint API GET selain /api/kategori
+            urlPattern: ({ url, request }) =>
+              url.pathname.startsWith('/api/') &&
+              request.method === 'GET' &&
+              !/\/api\/kategori\/?$/.test(url.pathname),
 
             handler: 'NetworkFirst',
 

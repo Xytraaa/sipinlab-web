@@ -45,7 +45,7 @@ const menu = [
         </nav>
 
         <p class="versi">
-            Versi 1.0.1
+            Versi 1.0.0
         </p>
     </aside>
 </template>

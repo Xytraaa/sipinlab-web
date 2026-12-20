@@ -35,12 +35,22 @@ export const useAuthStore = defineStore('auth', () => {
     try {
       await authService.logout()
     } finally {
-      // Hapus sesi lokal meskipun permintaan ke server gagal.
+      // Hapus sesi lokal.
       token.value = ''
       user.value = null
 
       localStorage.removeItem('sipinlab_token')
       localStorage.removeItem('sipinlab_user')
+
+      // Hapus cache API agar data pengguna sebelumnya
+      // tidak tertinggal pada perangkat bersama.
+      if ('caches' in window) {
+        try {
+          await Promise.all([caches.delete('sipinlab-api'), caches.delete('sipinlab-kategori')])
+        } catch (error) {
+          console.error('Gagal menghapus cache API:', error)
+        }
+      }
     }
   }
 
